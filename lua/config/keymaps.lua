@@ -2,23 +2,30 @@
 -- Default keymaps that are always set: https://github.com/LazyVim/LazyVim/blob/main/lua/lazyvim/config/keymaps.lua
 -- Add any additional keymaps here
 
-vim.keymap.set("i", "jk", "<ESC>")
+-- kitty 字体大小调节：Alt+= 放大 / Alt+- 缩小 / Alt+0 重置，或 Ctrl+滚轮
+local kitty_sock = vim.env.KITTY_LISTEN_ON
+local default_font_size = 18.0
+local font_step, font_min, font_max = 0.5, 9.0, 30.0
 
--- 取消默认的 ctrl+/ 底部终端映射
-vim.keymap.del("n", "<C-/>")
-vim.keymap.del("t", "<C-/>")
+local function set_kitty_font_size(delta, absolute)
+  if not kitty_sock or kitty_sock == "" then
+    vim.notify(
+      "kitty 远程控制未启用：需在 kitty.conf 设置 allow_remote_control socket-only 与 listen_on，并重启 kitty",
+      vim.log.levels.WARN
+    )
+    return
+  end
+  local cur = vim.g.kitty_font_size or default_font_size
+  local new = absolute and delta or (cur + delta)
+  new = math.max(font_min, math.min(font_max, new))
+  new = math.floor(new * 2 + 0.5) / 2
+  vim.g.kitty_font_size = new
+  vim.system({ "kitty", "@", "--to", kitty_sock, "set-font-size", string.format("%.1f", new) }, { text = true })
+end
 
--- 重新绑定 ctrl+/ 到悬浮终端 lazyterm
-vim.keymap.set("n", "<C-/>", function()
-  -- 调用 LazyVim 内置的悬浮终端
-  require("lazy.util").float_term(nil, {
-    border = "rounded", -- 圆角边框（可选）
-    width = 0.8, -- 宽度占屏幕 80%
-    height = 0.8, -- 高度占屏幕 80%
-    title = "LazyTerm", -- 终端标题
-    title_pos = "center", -- 标题居中
-  })
-end, { desc = "Toggle floating terminal" })
-
--- 补充：悬浮终端内按 ctrl+/ 也能关闭（可选）
-vim.keymap.set("t", "<C-/>", "<C-\\><C-n>:q<CR>", { desc = "Close floating terminal" })
+local font_modes = { "n", "v", "i", "t" }
+vim.keymap.set(font_modes, "<M-=>", function() set_kitty_font_size(font_step) end, { desc = "增大 kitty 字体" })
+vim.keymap.set(font_modes, "<M-->", function() set_kitty_font_size(-font_step) end, { desc = "减小 kitty 字体" })
+vim.keymap.set(font_modes, "<M-0>", function() set_kitty_font_size(default_font_size, true) end, { desc = "重置 kitty 字体大小" })
+vim.keymap.set({ "n", "v" }, "<C-ScrollWheelUp>", function() set_kitty_font_size(font_step) end, { desc = "增大 kitty 字体" })
+vim.keymap.set({ "n", "v" }, "<C-ScrollWheelDown>", function() set_kitty_font_size(-font_step) end, { desc = "减小 kitty 字体" })

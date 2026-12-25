@@ -1,74 +1,56 @@
+-- 白色(浅色)透明背景主题配置：高对比、鲜明的字体颜色
 return {
-  -- 1. 禁用默认的 tokyonight 主题
-  { "folke/tokyonight.nvim", enabled = false },
-
-  -- 2. 安装并配置 Catppuccin
+  -- tokyonight 的 day 风格 = 白色浅色主题
   {
-    "catppuccin/nvim",
-    lazy = true, -- 遵循 LazyVim 官方的 lazy 加载
-    name = "catppuccin",
+    "folke/tokyonight.nvim",
     opts = {
-      flavour = "latte", -- 主题风格（latte/frappe/macchiato/mocha）
-      transparent_background = true, -- 开启透明背景（核心需求）
-      float = {
-        transparent = true, -- 悬浮窗口透明（适配终端/弹窗）
+      style = "day", -- 浅色(白色)风格
+      transparent = true, -- 主背景透明
+      styles = {
+        sidebars = "transparent", -- 侧边栏透明
+        floats = "transparent", -- 浮动窗口透明
       },
-      lsp_styles = {
-        underlines = {
-          errors = { "undercurl" },
-          hints = { "undercurl" },
-          warnings = { "undercurl" },
-          information = { "undercurl" },
-        },
-      },
-      integrations = {
-        -- 保留官方推荐的所有集成（确保插件样式适配）
-        aerial = true,
-        alpha = true,
-        cmp = true,
-        dashboard = true,
-        flash = true,
-        fzf = true,
-        grug_far = true,
-        gitsigns = true,
-        headlines = true,
-        illuminate = true,
-        indent_blankline = { enabled = true },
-        leap = true,
-        lsp_trouble = true,
-        mason = true,
-        mini = true,
-        navic = { enabled = true, custom_bg = "lualine" },
-        neotest = true,
-        neotree = true,
-        noice = true,
-        notify = true,
-        snacks = true,
-        telescope = true,
-        treesitter_context = true,
-        which_key = true,
-        toggleterm = true, -- 关键：适配终端插件样式
-      },
-    },
-    -- 可选：适配 bufferline 样式（官方推荐）
-    specs = {
-      {
-        "akinsho/bufferline.nvim",
-        optional = true,
-        opts = function(_, opts)
-          if (vim.g.colors_name or ""):find("catppuccin") then
-            opts.highlights = require("catppuccin.special.bufferline").get_theme()
-          end
-        end,
-      },
+      -- 覆盖 day(反转后偏粉彩) 的配色，改为白底高对比鲜明色
+      on_colors = function(c)
+        c.fg = "#0f1115"
+        c.fg_dark = "#2f3542"
+        c.fg_sidebar = "#2f3542"
+        c.comment = "#5a6373"
+        c.dark3 = "#4a5160"
+        c.dark5 = "#5a6373"
+        c.terminal_black = "#3b4252"
+
+        c.red = "#d1242f"
+        c.red1 = "#c41a1a"
+        c.orange = "#bc4c00"
+        c.yellow = "#8f5e00"
+        c.green = "#1a7f37"
+        c.green1 = "#116a5c"
+        c.green2 = "#0f766e"
+        c.teal = "#0d9488"
+        c.cyan = "#0b7285"
+        c.blue = "#0969da"
+        c.blue1 = "#0e7490"
+        c.blue2 = "#0b7285"
+        c.blue5 = "#0e7490"
+        c.blue6 = "#155e75"
+        c.blue7 = "#2b4c7e"
+        c.purple = "#8250df"
+        c.magenta = "#bf3989"
+        c.magenta2 = "#d6336c"
+            end,
+      on_highlights = function(hl)
+        hl.Comment = { fg = "#5a6373", bold = true, italic = false }
+        hl.Keyword = { fg = "#c41a1a", bold = true }
+        hl["Function"] = { fg = "#0969da", bold = true }
+      end,
     },
   },
-
-  -- 3. 告诉 LazyVim 默认加载 Catppuccin 主题
+  -- 让 LazyVim 使用 tokyonight 作为默认配色
   {
     "LazyVim/LazyVim",
     opts = {
-      colorscheme = "catppuccin", -- 替换为 catppuccin
+      colorscheme = "tokyonight",
     },
   },
 }
