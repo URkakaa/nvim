@@ -16,3 +16,4 @@
 - 2026-12-24 | 字体切换不弹通知 | `lua/config/keymaps.lua` 删除 `set_kitty_font_size` 里的 `vim.notify("kitty 字体大小: ...")`，只保留未启用远程控制时的 WARN 提示
 - 2026-12-24 | 退出后仍可调字体 | 字体快捷键改在 `~/.config/kitty/kitty.conf` 用 kitty 原生 `change_font_size`（alt+equal/minus/0、ctrl+wheel_up/down），nvim 里的映射被 kitty 拦截不再执行，保留未删
 - 2026-12-24 | 字号默认 15->18 | kitty.conf `font_size 18.0`，`alt+0` 改为 `change_font_size all 0`（按配置默认）；`lua/config/keymaps.lua` default_font_size 18.0
+- 2026-12-25 | 编写 README | `README.md` 从 LazyVim 模板改为本配置的人读说明（特性/目录/使用/依赖）；已提交
