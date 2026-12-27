@@ -43,6 +43,10 @@ return {
         hl.Comment = { fg = "#5a6373", bold = true, italic = false }
         hl.Keyword = { fg = "#c41a1a", bold = true }
         hl["Function"] = { fg = "#0969da", bold = true }
+        -- 蓝色输入光标（普通/插入/终端模式统一）
+        hl.Cursor = { fg = "#ffffff", bg = "#0969da", reverse = false }
+        hl.lCursor = { fg = "#ffffff", bg = "#0969da", reverse = false }
+        hl.TermCursor = { fg = "#ffffff", bg = "#0969da", reverse = false }
       end,
     },
   },
