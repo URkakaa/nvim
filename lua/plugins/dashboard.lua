@@ -159,7 +159,7 @@ return {
           startup,
         },
         preset = {
-          header = "W I N D V I M",
+          header = "K A K A A",
           keys = {
             { icon = " ", key = "f", desc = "查找文件", action = ":lua Snacks.dashboard.pick('files')" },
             { icon = " ", key = "n", desc = "新建文件", action = ":ene | startinsert" },

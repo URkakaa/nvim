@@ -7,6 +7,7 @@ local step = 0
 local focused = true
 local shades = { "·", "░", "▒", "▓", "█" }
 local COLOR_BANDS = 12
+local RADIUS = 0.045
 -- A cool-to-warm material runs along the W; lighting preserves its volume.
 local dark_bands = { { 103, 232, 208 }, { 116, 185, 245 }, { 181, 156, 248 }, { 241, 168, 216 } }
 local light_bands = { { 23, 146, 153 }, { 30, 102, 245 }, { 136, 57, 239 }, { 210, 15, 57 } }
@@ -29,7 +30,49 @@ local function material(band, shade)
   end
   return ("#%02x%02x%02x"):format(unpack(rgb))
 end
-local points = { { -1, -0.62 }, { -0.5, 0.62 }, { 0, -0.12 }, { 0.5, 0.62 }, { 1, -0.62 } }
+-- "Kakaa" 的笔画集合：每个字母若干笔画，坐标为字母内相对坐标(lx, ly∈[0,1])，构建时映射到全局
+local function build_segments()
+  local LETTER, GAP, START = 0.32, 0.1, -1.06
+  local letters = {
+    { -- K
+      { { 0.3, 0.03 }, { 0.3, 0.97 } },
+      { { 0.3, 0.45 }, { 0.95, 0.97 } },
+      { { 0.3, 0.45 }, { 0.95, 0.03 } },
+    },
+    { -- a
+      { { 0.08, 0.88 }, { 0.04, 0.4 }, { 0.28, 0.02 }, { 0.68, 0.12 }, { 0.9, 0.42 } },
+      { { 0.9, 0.42 }, { 0.9, 0.98 } },
+      { { 0.08, 0.85 }, { 0.9, 0.88 } },
+    },
+    { -- k
+      { { 0.28, 0.03 }, { 0.28, 0.97 } },
+      { { 0.28, 0.45 }, { 0.95, 0.97 } },
+      { { 0.28, 0.45 }, { 0.95, 0.03 } },
+    },
+    { -- a
+      { { 0.08, 0.88 }, { 0.04, 0.4 }, { 0.28, 0.02 }, { 0.68, 0.12 }, { 0.9, 0.42 } },
+      { { 0.9, 0.42 }, { 0.9, 0.98 } },
+      { { 0.08, 0.85 }, { 0.9, 0.88 } },
+    },
+    { -- a
+      { { 0.08, 0.88 }, { 0.04, 0.4 }, { 0.28, 0.02 }, { 0.68, 0.12 }, { 0.9, 0.42 } },
+      { { 0.9, 0.42 }, { 0.9, 0.98 } },
+      { { 0.08, 0.85 }, { 0.9, 0.88 } },
+    },
+  }
+  local segs = {}
+  for i, strokes in ipairs(letters) do
+    local ox = START + (i - 1) * (LETTER + GAP)
+    local map = function(p) return { ox + p[1] * LETTER, p[2] * 1.6 - 0.78 } end
+    for _, stroke in ipairs(strokes) do
+      for k = 1, #stroke - 1 do
+        segs[#segs + 1] = { map(stroke[k]), map(stroke[k + 1]) }
+      end
+    end
+  end
+  return segs
+end
+local segments = build_segments()
 
 local function animation_enabled()
   if vim.env.WINDVIM_ANIMATION == "0" or vim.env.NO_COLOR ~= nil then
@@ -105,20 +148,20 @@ function M.frame(frame)
       end
     end
   end
-  for segment = 1, #points - 1 do
-    local a, b = points[segment], points[segment + 1]
+  for _, s in ipairs(segments) do
+    local a, b = s[1], s[2]
     local dx, dy = b[1] - a[1], b[2] - a[2]
     local length = math.sqrt(dx * dx + dy * dy)
-    for i = 0, 48 do
-      local t = i / 48
+    for i = 0, 24 do
+      local t = i / 24
       for side = 0, 15 do
         local angle = side * math.pi / 8
         local nx, ny, nz = -dy / length * math.cos(angle), dx / length * math.cos(angle), math.sin(angle)
         local light = math.max(0, math.min(1, (nz * 0.65 - ny * 0.45 - nx * 0.2 + 1) / 2))
         local shade = math.min(5, math.floor(light * 4) + 1)
-        local x = a[1] + dx * t + nx * 0.13
+        local x = a[1] + dx * t + nx * RADIUS
         local band = math.max(1, math.min(COLOR_BANDS, math.floor((x + 1) / 2 * COLOR_BANDS) + 1))
-        plot(x, a[2] + dy * t + ny * 0.13, nz * 0.13, shades[shade], "WindVimLogo" .. band .. "_" .. shade)
+        plot(x, a[2] + dy * t + ny * RADIUS, nz * RADIUS, shades[shade], "WindVimLogo" .. band .. "_" .. shade)
       end
     end
   end
@@ -141,7 +184,7 @@ function M.frame(frame)
     end
     lines[row] = chunks
   end
-  local title = "W I N D V I M"
+  local title = "K A K A A"
   lines[#lines + 1] = {
     {
       (" "):rep(math.floor((WIDTH - #title) / 2)) .. title .. (" "):rep(math.ceil((WIDTH - #title) / 2)),
@@ -219,7 +262,7 @@ function M.section(dashboard)
   active = nil
   stop()
   if vim.api.nvim_win_get_width(dashboard.win) < 46 or vim.api.nvim_win_get_height(dashboard.win) < 25 then
-    return { header = "W I N D V I M", padding = { 1, 0 } }
+    return { header = "K A K A A", padding = { 1, 0 } }
   end
   local frame = M.frame(0)
   local text = {}
