@@ -4,6 +4,7 @@
 - `lua/config/options.lua`：`pumblend=0`、`winblend=0`（弹窗不透明）。
 - `lua/plugins/colorscheme.lua`：tokyonight `style="day"` 浅色透明主题。通过 `on_colors` 覆盖反转后的粉彩配色为高对比鲜明色（fg `#0f1115`、红 `#d1242f`、蓝 `#0969da`、绿 `#1a7f37`、紫 `#8250df` 等）；`on_highlights` 让 Comment/Keyword/Function 加粗，并把 Cursor/lCursor/TermCursor 设为蓝色（bg `#0969da`、fg `#ffffff`、去 reverse）。修改此处可调字体颜色。
 - `lua/plugins/clangd.lua`：C/C++ LSP 配置；`lazyvim.json` 启用了 `lazyvim.plugins.extras.lang.clangd`。
+- `lua/plugins/terminal.lua`：Snacks 终端默认 shell 设为 `/usr/sbin/fish`（nvim 从环境继承的 `$SHELL` 是 bash，kitty 的 shell fish 不会传给 nvim；`<C-/>`、`<leader>ft/fT` 都走 Snacks.terminal）。
 - 其他插件配置在 `lua/plugins/`；插件本体在 `~/.local/share/nvim/lazy/`。
 - 调试高亮可用：`nvim --headless "+lua print(vim.inspect(vim.api.nvim_get_hl(0,{name='Keyword'})))"`；注意 Lua 中 `Function` 是关键字，需写 `hl["Function"]`。
 - `lua/plugins/render-markdown.lua`：Markdown 渲染（配置来自 WindVim；render-markdown.nvim，标题图标/全宽代码块/复选框；`<leader>um` Snacks.toggle 开关；ft 仅 markdown/markdown.mdx）。
@@ -25,3 +26,5 @@
 - 2026-12-27 | 借鉴 WindVim（https://github.com/tingfeng347/windvim）：① 新增 `lua/windvim/logo.lua` 与 `lua/plugins/dashboard.lua`，启动页用 WindVim 动态 W Logo（44 色阶 3D 阴影 + 环绕气流粒子 + 字标），按本机 110x26 kitty（nvim 24 行）压缩到 14 行 logo + 9 行中文菜单 + 1 行启动统计；② 整目录复制 `local-plugins/lazyvim-i18n.nvim` 并加 `lua/plugins/i18n.lua`（zh_CN 默认，`<leader>uH` 切换）；③ 新增 `render-markdown.nvim` 插件（Lazy install 已装，lazy-lock 增加 980585a）与 `lua/plugins/render-markdown.lua` 配置，重写 `lua/plugins/markdown.lua` 为仅关 lint（删除原禁用 treesitter/conceal 的逻辑），恢复 md 高亮，`<leader>um` 开关；④ 其余主题/键位/clangd/options 未动。验证：headless 打开 README.md 得 conceal=3、render-markdown 已加载、`<leader>um` 映射存在；kitty 临时窗口截图确认 logo 动画、中文菜单、启动统计与 markdown 渲染显示正常；日志无新增 ERR。
 
 - 2026-12-27 | 蓝色光标 | `lua/plugins/colorscheme.lua` 的 `on_highlights` 新增 Cursor/lCursor/TermCursor = { fg="#ffffff", bg="#0969da", reverse=false }（原默认 reverse 为深色块）；同时 `~/.config/kitty/beige-frost.conf` 的 cursor 改为 `#0969da`、cursor_text_color `#ffffff` 并 SIGUSR1 重载 kitty。其余不变。
+
+- 2026-12-27 | `<C-/>` 终端默认 fish | 原因：系统用户 shell 是 bash（/etc/passwd 与 $SHELL 均为 /usr/bin/bash），kitty.conf 的 `shell fish` 只作用于 kitty 自身；LazyVim `<C-/>` 调用 `Snacks.terminal.focus()`，Snacks 终端默认取 `vim.o.shell`（bash）。新增 `lua/plugins/terminal.lua` 给 snacks.nvim opts 设置 `terminal.shell = "/usr/sbin/fish"`。验证：headless 启动 Snacks.terminal 后 buf 名为 `term:///tmp//<pid>:/usr/sbin/fish`，缓冲区出现 fish + starship 提示符。
