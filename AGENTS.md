@@ -6,7 +6,11 @@
 - `lua/plugins/clangd.lua`：C/C++ LSP 配置；`lazyvim.json` 启用了 `lazyvim.plugins.extras.lang.clangd`。
 - 其他插件配置在 `lua/plugins/`；插件本体在 `~/.local/share/nvim/lazy/`。
 - 调试高亮可用：`nvim --headless "+lua print(vim.inspect(vim.api.nvim_get_hl(0,{name='Keyword'})))"`；注意 Lua 中 `Function` 是关键字，需写 `hl["Function"]`。
-- `lua/plugins/markdown.lua`：关闭 markdown 的 treesitter 渲染（`highlight/indent/folds.disable` 含 `markdown`、`markdown_inline`），并在 FileType 后 `vim.treesitter.stop()`（Neovim 0.13 内置 `ftplugin/markdown.lua` 会强制 `vim.treesitter.start()`）+ 设 `conceallevel=0`、`g:markdown_syntax_conceal=0`。原因：强调/代码/链接标记被 conceal 后渲染怪异，且 `conceal_line` 装饰器频繁报英文 Lua 错（`attempt to get length of a nil value`）。需临时恢复 md 高亮就删/禁用该文件。
+- `lua/plugins/render-markdown.lua`：Markdown 渲染（配置来自 WindVim；render-markdown.nvim，标题图标/全宽代码块/复选框；`<leader>um` Snacks.toggle 开关；ft 仅 markdown/markdown.mdx）。
+- `lua/plugins/markdown.lua`：清空 nvim-lint 的 markdown/markdown.mdx linter（不再禁用 treesitter/conceal）。
+- `lua/windvim/logo.lua`：WindVim 封面动态 W Logo（纯文本 3D 渲染 + 气流），改为本地浅色调色板（tokyonight day 高对比色），适配本机 kitty 110x26（nvim 窗口 24 行）：frame 去掉 art 与字标间空行、MIN 高 25、section 无 padding。
+- `lua/plugins/dashboard.lua`：Snacks 启动页（取自 WindVim），中文快捷键（去掉原 WindVim Manager），startup 文案「⚡ WindVim 已加载」，含 WindVim 对 dashboard D.size/D.update/游标的小补丁。
+- `lua/plugins/i18n.lua` + `local-plugins/lazyvim-i18n.nvim/`：离线中英汉化层（默认 zh_CN；`<leader>uH` / `:LazyVimLanguage` 切换；状态文件 `stdpath("state")/lazyvim-i18n/locale`）；修改插件配置需保留 opts.locale。
 
 ## 修改记录
 - 2026-12-25 | 接入 GitHub 仓库 | 本地 `~/.config/nvim` 已 git init（main），remote origin=git@github.com:URkakaa/nvim.git，以当前本地配置覆盖旧远端提交（旧 yazi/toggleterm/colorizer/leetcode/render-markdown 仍在历史 277d73e），已推送 4ccc481；~/.ssh/config 新增 `Host github.com` → ssh.github.com:443（GitHub 22 端口被墙）；注意旧提交含 leetcode session cookie 且仓库公开，建议轮换
@@ -17,3 +21,5 @@
 - 2026-12-24 | 退出后仍可调字体 | 字体快捷键改在 `~/.config/kitty/kitty.conf` 用 kitty 原生 `change_font_size`（alt+equal/minus/0、ctrl+wheel_up/down），nvim 里的映射被 kitty 拦截不再执行，保留未删
 - 2026-12-24 | 字号默认 15->18 | kitty.conf `font_size 18.0`，`alt+0` 改为 `change_font_size all 0`（按配置默认）；`lua/config/keymaps.lua` default_font_size 18.0
 - 2026-12-25 | 编写 README | `README.md` 从 LazyVim 模板改为本配置的人读说明（特性/目录/使用/依赖）；已提交
+
+- 2026-12-27 | 借鉴 WindVim（https://github.com/tingfeng347/windvim）：① 新增 `lua/windvim/logo.lua` 与 `lua/plugins/dashboard.lua`，启动页用 WindVim 动态 W Logo（44 色阶 3D 阴影 + 环绕气流粒子 + 字标），按本机 110x26 kitty（nvim 24 行）压缩到 14 行 logo + 9 行中文菜单 + 1 行启动统计；② 整目录复制 `local-plugins/lazyvim-i18n.nvim` 并加 `lua/plugins/i18n.lua`（zh_CN 默认，`<leader>uH` 切换）；③ 新增 `render-markdown.nvim` 插件（Lazy install 已装，lazy-lock 增加 980585a）与 `lua/plugins/render-markdown.lua` 配置，重写 `lua/plugins/markdown.lua` 为仅关 lint（删除原禁用 treesitter/conceal 的逻辑），恢复 md 高亮，`<leader>um` 开关；④ 其余主题/键位/clangd/options 未动。验证：headless 打开 README.md 得 conceal=3、render-markdown 已加载、`<leader>um` 映射存在；kitty 临时窗口截图确认 logo 动画、中文菜单、启动统计与 markdown 渲染显示正常；日志无新增 ERR。
