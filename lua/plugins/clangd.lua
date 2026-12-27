@@ -6,6 +6,16 @@ return {
       servers = {
         clangd = {
           mason = false,
+          -- clangd 23 起 --function-arg-placeholders 必须带值（旧的无值写法会报 invalid）
+          cmd = {
+            "clangd",
+            "--background-index",
+            "--clang-tidy",
+            "--header-insertion=iwyu",
+            "--completion-style=detailed",
+            "--function-arg-placeholders=true",
+            "--fallback-style=llvm",
+          },
           root_markers = {
             ".clangd",
             ".clang-tidy",
