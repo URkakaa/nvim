@@ -30,39 +30,19 @@ local function material(band, shade)
   end
   return ("#%02x%02x%02x"):format(unpack(rgb))
 end
--- "Kakaa" 的笔画集合：每个字母若干笔画，坐标为字母内相对坐标(lx, ly∈[0,1])，构建时映射到全局
+-- "K" 的笔画集合：单字母，坐标为字母内相对坐标(lx, ly∈[0,1])，构建时映射到全局并居中
 local function build_segments()
-  local LETTER, GAP, START = 0.32, 0.1, -1.06
+  local LETTER = 1.5
   local letters = {
     { -- K
-      { { 0.3, 0.03 }, { 0.3, 0.97 } },
-      { { 0.3, 0.45 }, { 0.95, 0.97 } },
-      { { 0.3, 0.45 }, { 0.95, 0.03 } },
-    },
-    { -- a
-      { { 0.08, 0.88 }, { 0.04, 0.4 }, { 0.28, 0.02 }, { 0.68, 0.12 }, { 0.9, 0.42 } },
-      { { 0.9, 0.42 }, { 0.9, 0.98 } },
-      { { 0.08, 0.85 }, { 0.9, 0.88 } },
-    },
-    { -- k
-      { { 0.28, 0.03 }, { 0.28, 0.97 } },
-      { { 0.28, 0.45 }, { 0.95, 0.97 } },
-      { { 0.28, 0.45 }, { 0.95, 0.03 } },
-    },
-    { -- a
-      { { 0.08, 0.88 }, { 0.04, 0.4 }, { 0.28, 0.02 }, { 0.68, 0.12 }, { 0.9, 0.42 } },
-      { { 0.9, 0.42 }, { 0.9, 0.98 } },
-      { { 0.08, 0.85 }, { 0.9, 0.88 } },
-    },
-    { -- a
-      { { 0.08, 0.88 }, { 0.04, 0.4 }, { 0.28, 0.02 }, { 0.68, 0.12 }, { 0.9, 0.42 } },
-      { { 0.9, 0.42 }, { 0.9, 0.98 } },
-      { { 0.08, 0.85 }, { 0.9, 0.88 } },
+      { { 0.25, 0.03 }, { 0.25, 0.97 } },
+      { { 0.25, 0.45 }, { 0.95, 0.97 } },
+      { { 0.25, 0.45 }, { 0.95, 0.03 } },
     },
   }
   local segs = {}
   for i, strokes in ipairs(letters) do
-    local ox = START + (i - 1) * (LETTER + GAP)
+    local ox = -LETTER / 2
     local map = function(p) return { ox + p[1] * LETTER, p[2] * 1.6 - 0.78 } end
     for _, stroke in ipairs(strokes) do
       for k = 1, #stroke - 1 do
@@ -184,7 +164,7 @@ function M.frame(frame)
     end
     lines[row] = chunks
   end
-  local title = "K A K A A"
+  local title = "K"
   lines[#lines + 1] = {
     {
       (" "):rep(math.floor((WIDTH - #title) / 2)) .. title .. (" "):rep(math.ceil((WIDTH - #title) / 2)),
@@ -262,7 +242,7 @@ function M.section(dashboard)
   active = nil
   stop()
   if vim.api.nvim_win_get_width(dashboard.win) < 46 or vim.api.nvim_win_get_height(dashboard.win) < 25 then
-    return { header = "K A K A A", padding = { 1, 0 } }
+    return { header = "K", padding = { 1, 0 } }
   end
   local frame = M.frame(0)
   local text = {}

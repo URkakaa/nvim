@@ -23,7 +23,7 @@
 - 2026-12-24 | 字号默认 15->18 | kitty.conf `font_size 18.0`，`alt+0` 改为 `change_font_size all 0`（按配置默认）；`lua/config/keymaps.lua` default_font_size 18.0
 - 2026-12-25 | 编写 README | `README.md` 从 LazyVim 模板改为本配置的人读说明（特性/目录/使用/依赖）；已提交
 
-- 2026-12-27 | 动态 Logo 由 WindVim「W」改为「Kakaa」：`lua/windvim/logo.lua` 中用可视化笔画集合渲染（K/a/k/a/a 五字母，字母内相对坐标建笔画、构建时映射到全局坐标），渲染管径 RADIUS 调为 0.045、字母宽 0.32 距 0.1，笔画细分 48→24；下方字标与回退标题同步改为「K A K A A」（`lua/windvim/logo.lua`、`lua/plugins/dashboard.lua`）。验证：headless 渲染出各帧可见 K 竖+双臂、a 圆圈+右竖，粒子环绕正常。
+- 2026-12-27 | 动态 Logo 由 WindVim「W」改为单字母「K」（几分后从「Kakaa」精简为单 K）：`lua/windvim/logo.lua` 中用可视化笔画集合渲染（K 竖+上臂+下臂，字母内相对坐标建笔画、构建时映射到全局并居中，LETTER=1.5），渲染管径 RADIUS=0.045、笔画细分 24；下方字标与回退标题为「K」（`lua/windvim/logo.lua`、`lua/plugins/dashboard.lua`）。验证：headless 渲染各帧可见 K 竖+双臂清晰、粒子环绕与 3D 旋转正常。
 - 2026-12-27 | 借鉴 WindVim（https://github.com/tingfeng347/windvim）：① 新增 `lua/windvim/logo.lua` 与 `lua/plugins/dashboard.lua`，启动页用 WindVim 动态 W Logo（44 色阶 3D 阴影 + 环绕气流粒子 + 字标），按本机 110x26 kitty（nvim 24 行）压缩到 14 行 logo + 9 行中文菜单 + 1 行启动统计；② 整目录复制 `local-plugins/lazyvim-i18n.nvim` 并加 `lua/plugins/i18n.lua`（zh_CN 默认，`<leader>uH` 切换）；③ 新增 `render-markdown.nvim` 插件（Lazy install 已装，lazy-lock 增加 980585a）与 `lua/plugins/render-markdown.lua` 配置，重写 `lua/plugins/markdown.lua` 为仅关 lint（删除原禁用 treesitter/conceal 的逻辑），恢复 md 高亮，`<leader>um` 开关；④ 其余主题/键位/clangd/options 未动。验证：headless 打开 README.md 得 conceal=3、render-markdown 已加载、`<leader>um` 映射存在；kitty 临时窗口截图确认 logo 动画、中文菜单、启动统计与 markdown 渲染显示正常；日志无新增 ERR。
 
 - 2026-12-27 | 蓝色光标 | `lua/plugins/colorscheme.lua` 的 `on_highlights` 新增 Cursor/lCursor/TermCursor = { fg="#ffffff", bg="#0969da", reverse=false }（原默认 reverse 为深色块）；同时 `~/.config/kitty/beige-frost.conf` 的 cursor 改为 `#0969da`、cursor_text_color `#ffffff` 并 SIGUSR1 重载 kitty。其余不变。
