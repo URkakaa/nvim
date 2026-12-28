@@ -47,6 +47,13 @@ return {
         hl.Cursor = { fg = "#ffffff", bg = "#0969da", reverse = false }
         hl.lCursor = { fg = "#ffffff", bg = "#0969da", reverse = false }
         hl.TermCursor = { fg = "#ffffff", bg = "#0969da", reverse = false }
+        -- 行内代码（`code`）去掉 tokyonight 默认的 terminal_black 背景色块，只保留字色
+        hl["@markup.raw.markdown_inline"] = { fg = "#0969da", bg = "NONE" }
+        -- render-markdown 的代码块/标题块背景也去掉（即使临时 <leader>um 开启也只有字色）
+        hl.RenderMarkdownCode = { bg = "NONE" }
+        for i = 1, 8 do
+          hl["RenderMarkdownH" .. i .. "Bg"] = { bg = "NONE" }
+        end
       end,
     },
   },
