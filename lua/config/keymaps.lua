@@ -29,3 +29,7 @@ vim.keymap.set(font_modes, "<M-->", function() set_kitty_font_size(-font_step) e
 vim.keymap.set(font_modes, "<M-0>", function() set_kitty_font_size(default_font_size, true) end, { desc = "重置 kitty 字体大小" })
 vim.keymap.set({ "n", "v" }, "<C-ScrollWheelUp>", function() set_kitty_font_size(font_step) end, { desc = "增大 kitty 字体" })
 vim.keymap.set({ "n", "v" }, "<C-ScrollWheelDown>", function() set_kitty_font_size(-font_step) end, { desc = "减小 kitty 字体" })
+
+-- 插入模式下同时按 j k（jk 或 kj，需在 timeoutlen=300ms 内）等同于 Esc
+vim.keymap.set("i", "jk", "<Esc>", { desc = "退出插入模式 (jk)" })
+vim.keymap.set("i", "kj", "<Esc>", { desc = "退出插入模式 (kj)" })
