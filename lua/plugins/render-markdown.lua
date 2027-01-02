@@ -5,9 +5,9 @@ return {
     ft = { "markdown", "markdown.mdx" },
     dependencies = { "nvim-treesitter/nvim-treesitter", "echasnovski/mini.icons" },
     opts = {
-      -- 默认关闭“直接渲染”（标题图标/表格/复选框/全宽代码块等虚拟文本），
-      -- Markdown 只保留 treesitter 彩色语法高亮；需要时用 <leader>um 临时开启。
-      enabled = false,
+      -- 默认开启“直接渲染”（标题图标/表格/复选框/全宽代码块等虚拟文本）；
+      -- 需要看原始 Markdown 源码时用 <leader>um 临时关闭（再按一次恢复）。
+      enabled = true,
       -- Match the separate nvim configuration: render in normal, command, and
       -- terminal modes, and reveal Markdown syntax while it is being edited.
       max_file_size = 2.0,

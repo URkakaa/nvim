@@ -7,7 +7,7 @@
 - `lua/plugins/terminal.lua`：Snacks 终端默认 shell 设为 `/usr/sbin/fish`（nvim 从环境继承的 `$SHELL` 是 bash，kitty 的 shell fish 不会传给 nvim；`<C-/>`、`<leader>ft/fT` 都走 Snacks.terminal）。
 - 其他插件配置在 `lua/plugins/`；插件本体在 `~/.local/share/nvim/lazy/`。
 - 调试高亮可用：`nvim --headless "+lua print(vim.inspect(vim.api.nvim_get_hl(0,{name='Keyword'})))"`；注意 Lua 中 `Function` 是关键字，需写 `hl["Function"]`。
-- `lua/plugins/render-markdown.lua`：Markdown 渲染（配置来自 WindVim；render-markdown.nvim，标题图标/全宽代码块/复选框；`<leader>um` Snacks.toggle 开关；ft 仅 markdown/markdown.mdx）。
+- `lua/plugins/render-markdown.lua`：Markdown 渲染（配置来自 WindVim；render-markdown.nvim，标题图标/表格/全宽代码块/复选框，**默认开启 enabled=true**；`<leader>um` Snacks.toggle 开关；ft 仅 markdown/markdown.mdx）。
 - `lua/plugins/markdown.lua`：清空 nvim-lint 的 markdown/markdown.mdx linter（不再禁用 treesitter/conceal）。
 - `lua/windvim/logo.lua`：WindVim 封面动态 W Logo（纯文本 3D 渲染 + 气流），改为本地浅色调色板（tokyonight day 高对比色），适配本机 kitty 110x26（nvim 窗口 24 行）：frame 去掉 art 与字标间空行、MIN 高 25、section 无 padding。
 - `lua/plugins/dashboard.lua`：Snacks 启动页（取自 WindVim），中文快捷键（去掉原 WindVim Manager），startup 文案「⚡ WindVim 已加载」，含 WindVim 对 dashboard D.size/D.update/游标的小补丁。
@@ -33,3 +33,4 @@
 - 2026-12-28 | Markdown 去背景色块：`lua/plugins/colorscheme.lua` 的 on_highlights 新增 `@markup.raw.markdown_inline = { fg="#0969da", bg="NONE" }`（tokyonight 默认给它 `c.terminal_black`=#3b4252 深色背景，浅色主题下行内代码变成深色块）以及 `RenderMarkdownCode`、`RenderMarkdownH1..H8Bg` 全部 `bg="NONE"`。验证 headless：inline fg=0969da/bg=NONE，所有 RenderMarkdown 组无背景。
 - 2026-12-29 | nvim 跟随系统深色/浅色自动切换 | 重写 `lua/plugins/colorscheme.lua`：`detect_dark()`（gsettings color-scheme prefer-dark / kdeglobals ColorScheme 含 Dark / gtk3/gtk4 settings.ini prefer-dark=true）；`opts()` 按系统设 `vim.o.background`+style（day/night），浅色配色保持不变，深色新增 night 高对比调色板（fg #e6e2da、red #ff6b6b、blue #58a6ff、green #5ecf7c、yellow #f2cc60、purple #c58af9、comment #8b93a3，Keyword/Function bold，光标 #0969da/#ffffff）；`apply()` 重新 load tokyonight 并 `nvim_exec_autocmds('ColorScheme')`（Logo 等跟随）；uv timer 每 3s 轮询变化自动切换（原 VimEnter 方案在 headless/晚期 require 下不触发，改为 `vim.schedule(start_watch)`）。验证 headless 热切换：dark→light（T0 tokyonight-night → T1 tokyonight-day，Keyword fg c41a1a）、light→dark（T0 day → T1 night，Keyword fg ff8585）均生效；系统状态测试后已还原（BreezeDark/prefer-dark）。
 - 2027-01-01 | 插入模式 jk/kj 退出：`lua/config/keymaps.lua` 末尾新增 `vim.keymap.set("i","jk","<Esc>")` 与 `kj`，靠 LazyVim 的 `timeoutlen=300` 判定「同时按」；仅 i 模式（普通模式 j/k 不受影响，中文输入法开启时会被 fcitx 拦截）。验证 headless：maparg('jk','i')/maparg('kj','i') 均为 `<Esc>`。已提交推送。
+- 2027-01-02 | 恢复 Markdown 直接渲染（表格/标题图标等默认显示）：`lua/plugins/render-markdown.lua` 的 `enabled = false` 改回 `true`，并更新注释；备份在 `/home/kakaa/backups/render-markdown.lua.enable-table.20270102-162642.bak`。验证 headless 打开 `C++/README.md`：filetype=markdown、`render-markdown.get()`=true。
